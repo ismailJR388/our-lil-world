@@ -31,8 +31,8 @@ const THREE=window.THREE;if(!THREE)throw Error('Three.js is unavailable');
 status.textContent='Building the garden…';
 const host=document.getElementById('game'),scene=new THREE.Scene();scene.background=new THREE.Color(0xcfe4ef);scene.fog=new THREE.Fog(0xcfe4ef,105,205);
 const camera=new THREE.PerspectiveCamera(56,innerWidth/innerHeight,.1,260);
-const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.35));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.02;renderer.physicallyCorrectLights=true;host.appendChild(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0xf2f8ff,0x738b72,1.45));const sun=new THREE.DirectionalLight(0xfff0d9,2.0);sun.position.set(-42,65,30);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-78;sun.shadow.camera.right=78;sun.shadow.camera.top=78;sun.shadow.camera.bottom=-78;sun.shadow.bias=-.00025;sun.shadow.radius=3;scene.add(sun);
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.35));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=true;renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.02;renderer.physicallyCorrectLights=true;host.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xf2f8ff,0x738b72,1.45));const sun=new THREE.DirectionalLight(0xfff0d9,2.0);sun.position.set(-42,65,30);sun.castShadow=true;sun.shadow.mapSize.set(1536,1536);sun.shadow.camera.left=-78;sun.shadow.camera.right=78;sun.shadow.camera.top=78;sun.shadow.camera.bottom=-78;sun.shadow.bias=-.00025;sun.shadow.radius=3;scene.add(sun);
 const M=(c,r=.82,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
 // Procedural tileable PBR-style surface maps: stone, lawn, wood, foliage and water.
 function surfaceTexture(kind,base,repeatX,repeatY){
@@ -62,6 +62,65 @@ grass.map=grassMap;grass.bumpMap=grassMap;grass.bumpScale=.075;lawn.map=lawnMap;
 stone.map=stoneMap;stone.bumpMap=stoneMap;stone.bumpScale=.035;stoneLight.map=stoneMap;stoneLight.bumpMap=stoneMap;stoneLight.bumpScale=.022;stoneShade.map=stoneMap;stoneShade.bumpMap=stoneMap;stoneShade.bumpScale=.03;
 const woodMap=surfaceTexture('wood','#8a684d',2,2),leafMap=surfaceTexture('leaf','#5d9363',2,2),waterMap=surfaceTexture('water','#9bdde5',3,3),petalMap=surfaceTexture('petal','#edb7ce',2,2);
 trunk.map=woodMap;trunk.bumpMap=woodMap;trunk.bumpScale=.075;leaf.map=leafMap;leaf.bumpMap=leafMap;leaf.bumpScale=.055;leaf2.map=leafMap;leaf2.bumpMap=leafMap;leaf2.bumpScale=.045;pink.map=petalMap;pink.bumpMap=petalMap;pink.bumpScale=.025;pink2.map=petalMap;pink2.bumpMap=petalMap;pink2.bumpScale=.02;gold.metalness=.58;gold.roughness=.38;
+// High-detail, self-contained PBR texture sets. All maps are generated locally in
+// the browser (no external image assets), so each surface gets colour, relief,
+// normal and roughness information instead of relying on flat material colours.
+function pbrSet(kind,base,repeat=2){
+ const size=512, color=document.createElement('canvas'),height=document.createElement('canvas'),rough=document.createElement('canvas');
+ color.width=color.height=height.width=height.height=rough.width=rough.height=size;
+ const c=color.getContext('2d'),h=height.getContext('2d'),r=rough.getContext('2d');
+ c.fillStyle=base;c.fillRect(0,0,size,size);h.fillStyle='#808080';h.fillRect(0,0,size,size);r.fillStyle='#b8b8b8';r.fillRect(0,0,size,size);
+ const rand=(a,b)=>a+Math.random()*(b-a);
+ if(kind==='marble'||kind==='limestone'){
+  // Layered mineral clouds, fine veins, pores and subtle weathering.
+  for(let i=0;i<1300;i++){let x=rand(0,size),y=rand(0,size),rr=rand(2,28);c.fillStyle=Math.random()>.5?'rgba(255,255,255,.10)':'rgba(92,86,78,.055)';c.beginPath();c.ellipse(x,y,rr,rr*rand(.25,1.1),rand(0,Math.PI),0,Math.PI*2);c.fill();h.fillStyle=Math.random()>.5?'rgba(255,255,255,.16)':'rgba(25,25,25,.12)';h.beginPath();h.ellipse(x,y,rr,rr*.6,rand(0,Math.PI),0,Math.PI*2);h.fill();}
+  for(let i=0;i<42;i++){let x=rand(-40,520),y=rand(0,512);c.strokeStyle=Math.random()>.5?'rgba(126,116,103,.18)':'rgba(255,255,255,.34)';c.lineWidth=rand(.4,2.2);c.beginPath();c.moveTo(x,y);for(let j=0;j<7;j++){x+=rand(-18,18);y+=rand(-10,10);c.lineTo(x,y);}c.stroke();h.strokeStyle='rgba(25,25,25,.22)';h.lineWidth=c.lineWidth;c.beginPath();c.moveTo(x,y);c.lineTo(x+rand(-20,20),y+rand(-8,8));c.stroke();}
+  for(let i=0;i<6500;i++){let x=rand(0,512),y=rand(0,512),v=Math.random()>.5?'rgba(255,255,255,.22)':'rgba(65,59,52,.09)';c.fillStyle=v;c.fillRect(x,y,rand(.4,1.8),rand(.4,1.8));}
+  for(let y=0;y<512;y+=128){c.strokeStyle='rgba(95,90,82,.16)';c.lineWidth=2;c.beginPath();c.moveTo(0,y);c.lineTo(512,y);c.stroke();}
+  r.fillStyle='#d0d0d0';r.fillRect(0,0,512,512);
+ }else if(kind==='wood'){
+  for(let i=0;i<190;i++){let x=rand(0,512),w=rand(.5,5);c.strokeStyle=Math.random()>.5?'rgba(255,221,173,.2)':'rgba(35,19,9,.23)';c.lineWidth=w;c.beginPath();c.moveTo(x,0);c.bezierCurveTo(x+rand(-15,15),170,x+rand(-15,15),340,x+rand(-10,10),512);c.stroke();h.strokeStyle='rgba(15,15,15,.35)';h.lineWidth=w;c.beginPath();c.moveTo(x,0);c.lineTo(x+rand(-8,8),512);c.stroke();}
+  for(let i=0;i<38;i++){let x=rand(0,512),y=rand(0,512);c.strokeStyle='rgba(38,20,9,.25)';c.beginPath();c.ellipse(x,y,rand(3,12),rand(2,6),0,0,Math.PI*2);c.stroke();}
+  r.fillStyle='#c4c4c4';r.fillRect(0,0,512,512);
+ }else if(kind==='foliage'){
+  for(let i=0;i<4200;i++){let x=rand(0,512),y=rand(0,512),w=rand(2,7),hh=rand(5,15);c.fillStyle=Math.random()>.5?'rgba(222,245,177,.22)':'rgba(12,48,23,.22)';c.beginPath();c.ellipse(x,y,w,hh,rand(-.7,.7),0,Math.PI*2);c.fill();h.strokeStyle='rgba(20,50,20,.3)';h.lineWidth=.8;h.beginPath();h.moveTo(x,y+hh);h.lineTo(x+rand(-2,2),y-hh);h.stroke();}
+  r.fillStyle='#a0a0a0';r.fillRect(0,0,512,512);
+ }else if(kind==='fabric'){
+  for(let i=0;i<512;i+=3){c.strokeStyle=i%6?'rgba(255,255,255,.12)':'rgba(80,60,70,.10)';c.lineWidth=1;c.beginPath();c.moveTo(i,0);c.lineTo(i,512);c.stroke();c.beginPath();c.moveTo(0,i);c.lineTo(512,i);c.stroke();h.strokeStyle='rgba(20,20,20,.18)';h.beginPath();h.moveTo(i,0);h.lineTo(i,512);h.stroke();}
+  r.fillStyle='#d4d4d4';r.fillRect(0,0,512,512);
+ }else if(kind==='metal'){
+  for(let i=0;i<1800;i++){let y=rand(0,512);c.strokeStyle=Math.random()>.5?'rgba(255,255,255,.20)':'rgba(45,35,20,.18)';c.lineWidth=rand(.3,1.4);c.beginPath();c.moveTo(0,y);c.lineTo(512,y+rand(-2,2));c.stroke();}
+  r.fillStyle='#888888';r.fillRect(0,0,512,512);
+ }else if(kind==='water'){
+  for(let i=0;i<2600;i++){let x=rand(0,512),y=rand(0,512);c.strokeStyle=Math.random()>.5?'rgba(255,255,255,.34)':'rgba(22,106,132,.18)';c.lineWidth=rand(.5,1.8);c.beginPath();c.ellipse(x,y,rand(2,20),rand(.5,2.2),rand(-.2,.2),0,Math.PI*2);c.stroke();h.strokeStyle='rgba(255,255,255,.25)';h.beginPath();h.ellipse(x,y,rand(2,16),1,0,0,Math.PI*2);h.stroke();}
+  r.fillStyle='#777777';r.fillRect(0,0,512,512);
+ }else if(kind==='petal'){
+  for(let i=0;i<2600;i++){let x=rand(0,512),y=rand(0,512);c.fillStyle=Math.random()>.5?'rgba(255,255,255,.24)':'rgba(125,52,83,.10)';c.beginPath();c.ellipse(x,y,rand(1,3),rand(2,8),rand(0,Math.PI),0,Math.PI*2);c.fill();}
+  r.fillStyle='#dedede';r.fillRect(0,0,512,512);
+ }else if(kind==='skin'){
+  for(let i=0;i<6500;i++){let x=rand(0,512),y=rand(0,512);c.fillStyle=Math.random()>.5?'rgba(255,236,218,.16)':'rgba(117,71,58,.06)';c.fillRect(x,y,rand(.5,1.5),rand(.5,1.5));}
+  r.fillStyle='#dddddd';r.fillRect(0,0,512,512);
+ }else{
+  for(let i=0;i<12500;i++){let x=rand(0,512),y=rand(0,512),v=Math.random()>.5?'rgba(255,255,255,.13)':'rgba(20,25,25,.11)';c.fillStyle=v;c.fillRect(x,y,rand(.5,2),rand(.5,2));}
+  r.fillStyle='#bdbdbd';r.fillRect(0,0,512,512);
+ }
+ // Convert the height canvas into a tangent-space normal map.
+ const hd=h.getImageData(0,0,size,size),nd=document.createElement('canvas');nd.width=nd.height=size;const n=nd.getContext('2d'),im=n.createImageData(size,size);
+ for(let y=1;y<size-1;y++)for(let x=1;x<size-1;x++){const i=(y*size+x)*4,l=hd.data[i-4],rr=hd.data[i+4],u=hd.data[i-size*4],d=hd.data[i+size*4];let nx=(l-rr)*.7,ny=(u-d)*.7,nz=255;const len=Math.hypot(nx,ny,nz);im.data[i]=128+nx/len*127;im.data[i+1]=128+ny/len*127;im.data[i+2]=128+nz/len*127;im.data[i+3]=255;}
+ n.putImageData(im,0,0);
+ function tex(canvas){const t=new THREE.CanvasTexture(canvas);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(repeat,repeat);t.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());t.encoding=THREE.sRGBEncoding;return t;}
+ const map=tex(color),normalMap=tex(nd),roughnessMap=tex(rough),bumpMap=tex(height);normalMap.encoding=THREE.LinearEncoding;roughnessMap.encoding=THREE.LinearEncoding;bumpMap.encoding=THREE.LinearEncoding;
+ return {map,normalMap,roughnessMap,bumpMap};
+}
+function detailMaterial(mat,kind,base,repeat=2,scale=.035){const t=pbrSet(kind,base,repeat);mat.map=t.map;mat.normalMap=t.normalMap;mat.normalScale.set(.65,.65);mat.roughnessMap=t.roughnessMap;mat.bumpMap=t.bumpMap;mat.bumpScale=scale;mat.needsUpdate=true;}
+// Every visible material family receives its own surface treatment.
+detailMaterial(stone,'limestone','#e9e4da',4,.055);detailMaterial(stoneLight,'marble','#f4f1e9',3,.035);detailMaterial(stoneShade,'limestone','#c9cbd0',3,.045);
+detailMaterial(grass,'foliage','#8fb87d',9,.07);detailMaterial(lawn,'foliage','#a6c990',8,.05);detailMaterial(lawnDark,'foliage','#71976d',6,.06);detailMaterial(dark,'foliage','#526f4d',4,.07);
+detailMaterial(trunk,'wood','#806047',3,.09);detailMaterial(leaf,'foliage','#4d875d',3,.065);detailMaterial(leaf2,'foliage','#75a96d',3,.055);
+detailMaterial(pink,'petal','#eeb5cb',3,.025);detailMaterial(pink2,'petal','#f7d9e4',3,.022);detailMaterial(rose,'petal','#d98eae',3,.025);
+detailMaterial(gold,'metal','#cbb582',3,.018);
+detailMaterial(water2,'water','#a6e2e8',4,.025);detailMaterial(matWater,'water','#83d4df',5,.035);
+
 const matWater=new THREE.MeshPhysicalMaterial({color:0x83d4df,map:waterMap,roughness:.2,metalness:.08,transparent:true,opacity:.92,clearcoat:1,clearcoatRoughness:.12});water2.map=waterMap;water2.bumpMap=waterMap;water2.bumpScale=.035;
 function mesh(g,m,x=0,y=0,z=0,parent=scene){const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o;}
 function box(w,h,d,m,x,y,z,parent=scene){return mesh(new THREE.BoxGeometry(w,h,d),m,x,y,z,parent)}
@@ -95,6 +154,8 @@ cyl(19.9,19.9,.42,stone,0,.35,0,128);cyl(18.4,18.4,.16,stoneLight,0,.64,0,128);c
 // Fine radial paving marks around dance floor
 for(let i=0;i<48;i++){const a=i*Math.PI*2/48;const r=15.2;const p=box(.08,.025,1.1,gold,Math.cos(a)*r,.96,Math.sin(a)*r);p.rotation.y=-a;}
 torus(15.8,.08,gold,0,.98,0);torus(12.4,.055,stoneShade,0,.99,0);
+// Fine inlaid radial joints and small stone studs make the court read as assembled masonry.
+for(let ring=0;ring<3;ring++){const rr=10.8+ring*1.75;for(let i=0;i<64;i++){const a=i*Math.PI*2/64;const bead=sphere(.035,stoneShade,Math.cos(a)*rr,1.01,Math.sin(a)*rr,.9,.45,.9);bead.castShadow=false;}}
 // Four accessible radial staircases climb the pavilion's concentric raised terraces.
 const stairAngles=[0,Math.PI/2,Math.PI,Math.PI*1.5];for(const a of stairAngles){const g=group(0,0,0);g.rotation.y=-Math.PI/2-a;for(let i=0;i<5;i++){const r=11.35-i*.58,h=.16*(i+1);box(3.5,h,.62, i%2?stone:stoneLight,0,.93+h/2,-r,g);box(3.55,.055,.68,stoneShade,0,.93+h,-r,g);}}
 // Central white pavilion / gazebo with eight columns, arches and elegant roof
@@ -113,10 +174,10 @@ entrance(0,-59,0);entrance(0,59,Math.PI);entrance(-59,0,-Math.PI/2);entrance(59,
 function pergola(x,z,rot=0){const g=group(x,0,z);g.rotation.y=rot;for(const side of [-1,1])for(let q of [-1,1]){const wx=x+Math.cos(rot)*side*2.3+Math.sin(rot)*q*4.1,wz=z-Math.sin(rot)*side*2.3+Math.cos(rot)*q*4.1;solid(wx,wz,.36);box(.38,4.8,.38,stoneLight,side*2.3,2.4,q*4.1,g);cyl(.29,.29,.22,gold,side*2.3,4.95,q*4.1,12,g);}box(.4,.35,8.8,stoneLight,-2.3,4.9,0,g);box(.4,.35,8.8,stoneLight,2.3,4.9,0,g);box(5,.3,.38,stoneLight,0,5.0,-4.1,g);box(5,.3,.38,stoneLight,0,5.0,4.1,g);for(let i=0;i<22;i++){const xx=-2.3+(i%11)*.46,zz=-4+(Math.floor(i/11))*8;sphere(.38,i%3?pink:pink2,xx,5.15,zz,1.3,.75,1.1,g);}}
 pergola(0,-39,0);pergola(0,39,Math.PI);pergola(-39,0,-Math.PI/2);pergola(39,0,Math.PI/2);
 // Tall slender cypress trees around the outer perimeter
-function cypress(x,z,s=1){const g=group(x,0,z);solid(x,z,.58*s);cyl(.32*s,.48*s,3.8*s,trunk,0,1.9*s,0,10,g);for(let j=0;j<4;j++){const rr=(1.45-j*.23)*s;const c=mesh(new THREE.ConeGeometry(rr,3.3*s,9),j%2?leaf:leaf2,0,(3.2+j*.8)*s,0,g);c.castShadow=true;}return g;}
+function cypress(x,z,s=1){const g=group(x,0,z);solid(x,z,.58*s);cyl(.32*s,.48*s,3.8*s,trunk,0,1.9*s,0,10,g);for(let j=0;j<4;j++){const rr=(1.45-j*.23)*s;const c=mesh(new THREE.ConeGeometry(rr,3.3*s,12),j%2?leaf:leaf2,0,(3.2+j*.8)*s,0,g);c.castShadow=true;for(let k=0;k<10;k++){const a=k*Math.PI*2/10+j*.31,yy=(2.7+j*.8)*s;const cl=sphere(.42*s,j%2?leaf2:leaf,Math.cos(a)*rr*.48,yy,Math.sin(a)*rr*.48,1.0,1.65,.9,g);cl.rotation.z=Math.cos(a)*-.22;cl.rotation.x=Math.sin(a)*.22;cl.castShadow=true;}}return g;}
 for(let i=0;i<28;i++){const a=i*Math.PI*2/28;cypress(Math.cos(a)*63,Math.sin(a)*63,.95+(i%3)*.08);}
 // Flower beds and clipped box hedges: instanced flowers for mobile performance
-function flowerBed(cx,cz,rx,rz,count=55){solidBox(cx,cz,rx*.83,rz*.83);const soil=mesh(new THREE.BoxGeometry(rx*2,.12,rz*2),lawnDark,cx,.16,cz);soil.castShadow=false;const geo=new THREE.SphereGeometry(.16,7,6),centerGeo=new THREE.SphereGeometry(.07,6,5);const inst=new THREE.InstancedMesh(geo,pink,count);const centers=new THREE.InstancedMesh(centerGeo,gold,count);const dummy=new THREE.Object3D();for(let i=0;i<count;i++){const x=cx+(Math.random()-.5)*rx*1.8,z=cz+(Math.random()-.5)*rz*1.8;dummy.position.set(x,.42,z);dummy.scale.set(1.1,.75,1.1);dummy.updateMatrix();inst.setMatrixAt(i,dummy.matrix);dummy.position.set(x,.55,z);dummy.scale.setScalar(1);dummy.updateMatrix();centers.setMatrixAt(i,dummy.matrix);}inst.castShadow=false;centers.castShadow=false;scene.add(inst,centers);}
+function flowerBed(cx,cz,rx,rz,count=55){solidBox(cx,cz,rx*.83,rz*.83);const soil=mesh(new THREE.BoxGeometry(rx*2,.12,rz*2),lawnDark,cx,.16,cz);soil.castShadow=false;const geo=new THREE.SphereGeometry(.16,7,6),centerGeo=new THREE.SphereGeometry(.07,6,5),petalGeo=new THREE.SphereGeometry(.105,8,6);const inst=new THREE.InstancedMesh(geo,pink,count);const petals=new THREE.InstancedMesh(petalGeo,pink2,count*5);const centers=new THREE.InstancedMesh(centerGeo,gold,count);const dummy=new THREE.Object3D();for(let i=0;i<count;i++){const x=cx+(Math.random()-.5)*rx*1.8,z=cz+(Math.random()-.5)*rz*1.8;dummy.position.set(x,.42,z);dummy.scale.set(1.1,.75,1.1);dummy.updateMatrix();inst.setMatrixAt(i,dummy.matrix);for(let p=0;p<5;p++){const a=p*Math.PI*2/5;dummy.position.set(x+Math.cos(a)*.13,.45,z+Math.sin(a)*.13);dummy.rotation.set(.15,0,a);dummy.scale.set(.9,.48,1.45);dummy.updateMatrix();petals.setMatrixAt(i*5+p,dummy.matrix);}dummy.position.set(x,.55,z);dummy.rotation.set(0,0,0);dummy.scale.setScalar(1);dummy.updateMatrix();centers.setMatrixAt(i,dummy.matrix);}inst.castShadow=false;petals.castShadow=false;centers.castShadow=false;scene.add(inst,petals,centers);}
 for(const s of [-1,1])for(let q of [-1,1]){flowerBed(s*39,q*39,7,5,48);flowerBed(s*48,q*20,4,8,35);}
 // Geometric low hedges enclosing parterre beds
 function hedgeRect(cx,cz,w,d){solidBox(cx,cz-d/2,w/2+.35,.38);solidBox(cx,cz+d/2,w/2+.35,.38);solidBox(cx-w/2,cz,.38,d/2+.35);solidBox(cx+w/2,cz,.38,d/2+.35);for(let i=0;i<Math.floor(w/1.2);i++){box(1,.78,.62,dark,cx-w/2+i*1.2,.55,cz-d/2);box(1,.78,.62,dark,cx-w/2+i*1.2,.55,cz+d/2);}for(let i=0;i<Math.floor(d/1.2);i++){box(.62,.78,1,dark,cx-w/2,.55,cz-d/2+i*1.2);box(.62,.78,1,dark,cx+w/2,.55,cz-d/2+i*1.2);}}
@@ -131,7 +192,7 @@ fountain(-39,0);fountain(39,0);fountain(0,-48);fountain(0,48);
 // Small stepping-stone details and floral borders around canal
 for(let i=0;i<120;i++){const a=i*Math.PI*2/120;const r=27.2;const x=Math.cos(a)*r,z=Math.sin(a)*r;const f=sphere(.2,i%4===0?rose:pink2,x,.35,z,1.5,.55,1.1);f.castShadow=false;}
 // Player avatar and lightweight third-person character physics.
-const player=group(0,0,31);const outfit=M(0xf4e7ef),skin=M(0xf0c9b9),hair=M(0x302b35),shoe=M(0xe6d9dc);const torso=mesh(new THREE.SphereGeometry(.48,20,16),outfit,0,1.15,0,player);torso.scale.set(.78,1.28,.72);const head=mesh(new THREE.SphereGeometry(.34,20,16),skin,0,2.0,0,player);const haircap=mesh(new THREE.SphereGeometry(.355,20,14,0,Math.PI*2,0,Math.PI*.58),hair,0,2.08,0,player);const leg1=box(.2,.65,.23,outfit,-.16,.45,0,player),leg2=box(.2,.65,.23,outfit,.16,.45,0,player);const foot1=box(.23,.15,.38,shoe,-.16,.12,.08,player),foot2=box(.23,.15,.38,shoe,.16,.12,.08,player);
+const player=group(0,0,31);const outfit=M(0xf4e7ef),skin=M(0xf0c9b9),hair=M(0x302b35),shoe=M(0xe6d9dc);detailMaterial(outfit,'fabric','#f2e8ee',2,.018);detailMaterial(skin,'skin','#f0c9b9',2,.012);detailMaterial(hair,'foliage','#302b35',2,.025);detailMaterial(shoe,'fabric','#e6d9dc',2,.02);const torso=mesh(new THREE.SphereGeometry(.48,20,16),outfit,0,1.15,0,player);torso.scale.set(.78,1.28,.72);const head=mesh(new THREE.SphereGeometry(.34,20,16),skin,0,2.0,0,player);const haircap=mesh(new THREE.SphereGeometry(.355,20,14,0,Math.PI*2,0,Math.PI*.58),hair,0,2.08,0,player);const leg1=box(.2,.65,.23,outfit,-.16,.45,0,player),leg2=box(.2,.65,.23,outfit,.16,.45,0,player);const foot1=box(.23,.15,.38,shoe,-.16,.12,.08,player),foot2=box(.23,.15,.38,shoe,.16,.12,.08,player);
 // Ground height follows real terrace levels, bridge decks and stepped stair treads.
 function angleDiff(a,b){return Math.atan2(Math.sin(a-b),Math.cos(a-b));}
 function onCardinalStair(x,z){const r=Math.hypot(x,z),a=Math.atan2(z,x);for(let i=0;i<4;i++){const q=i*Math.PI/2;if(Math.abs(angleDiff(a,q))<.17&&r>8.15&&r<11.8){const step=Math.max(0,Math.min(4,Math.floor((11.8-r)/.72)));return .93+.16*(step+1);}}return null;}
