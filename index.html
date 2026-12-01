@@ -2,240 +2,133 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#dcecf5">
-<title>OUR LITTLE WORLD ♡ — Garden</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Our Little World — Garden</title>
 <style>
-:root{--ink:#5d6173;--glass:rgba(255,255,255,.76);--line:rgba(255,255,255,.9)}
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#dcecf5;font-family:system-ui,-apple-system,Segoe UI,sans-serif;touch-action:none}#game{position:fixed;inset:0}canvas{display:block;width:100%;height:100%;touch-action:none}
-#loading{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:linear-gradient(145deg,#dcecf5,#fff1f5 65%,#e6f1e4);color:#68677c;text-align:center;padding:28px}#loading .panel{max-width:300px}#loading .mark{font-family:Georgia,serif;font-size:42px;color:#c78ca7;margin-bottom:12px}#loading .name{font-size:14px;letter-spacing:3px;font-weight:700}#loading .status{font-size:12px;margin-top:14px;opacity:.78}#loading .bar{height:3px;background:#ffffffb0;border-radius:8px;margin:18px 12px 0;overflow:hidden}#loading .bar i{display:block;height:100%;width:35%;background:#c88eaa;border-radius:8px;animation:load 1.5s ease-in-out infinite alternate}@keyframes load{to{width:92%}}
-#top{position:fixed;top:max(12px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:5;padding:9px 15px;border:1px solid var(--line);border-radius:22px;background:var(--glass);backdrop-filter:blur(12px);box-shadow:0 5px 22px #56627a18;color:var(--ink);font-size:11px;letter-spacing:2px;white-space:nowrap;font-weight:700}#top small{display:block;text-align:center;font-size:9px;letter-spacing:1.2px;font-weight:500;margin-top:3px;opacity:.7}
-#reset{position:fixed;z-index:6;right:12px;top:max(12px,env(safe-area-inset-top));border:1px solid var(--line);border-radius:18px;background:var(--glass);color:var(--ink);padding:9px 12px;font-size:11px;backdrop-filter:blur(10px)}#joystick{position:fixed;z-index:6;left:max(18px,env(safe-area-inset-left));bottom:max(22px,env(safe-area-inset-bottom));width:112px;height:112px;border-radius:50%;border:1px solid #ffffffd9;background:#ffffff48;box-shadow:inset 0 0 0 8px #ffffff18,0 5px 22px #58647a22;touch-action:none}#stick{position:absolute;left:34px;top:34px;width:42px;height:42px;border-radius:50%;background:linear-gradient(145deg,#fff,#f3dce8);border:1px solid white;box-shadow:0 3px 12px #59607840;pointer-events:none}
-#controls{position:fixed;z-index:6;right:max(16px,env(safe-area-inset-right));bottom:max(25px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px}.ctrl{width:58px;height:58px;border-radius:50%;border:1px solid #ffffffed;background:#ffffffb8;color:#66657a;font-size:10px;letter-spacing:.7px;font-weight:800;box-shadow:0 4px 15px #66779922;backdrop-filter:blur(8px);touch-action:none}.ctrl.active{background:#eec9dc;color:#74536a}#hint{position:fixed;z-index:5;bottom:max(145px,calc(env(safe-area-inset-bottom) + 145px));left:50%;transform:translateX(-50%);padding:7px 11px;border-radius:13px;background:#ffffffa8;color:#66657a;font-size:10px;white-space:nowrap;backdrop-filter:blur(8px);pointer-events:none}#notice{position:fixed;z-index:30;left:50%;top:50%;transform:translate(-50%,-50%);width:min(86vw,340px);padding:18px;border-radius:18px;background:#fff;color:#5e6071;box-shadow:0 10px 35px #3333;display:none;text-align:center;font-size:13px;line-height:1.5}#notice button{margin-top:12px;border:0;border-radius:14px;padding:9px 16px;background:#efd7e4;color:#5e6071}
-@media(orientation:landscape){#hint{bottom:14px;left:50%;transform:translateX(-50%)}#joystick{width:100px;height:100px}#stick{left:29px;top:29px}}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#cfe8ff;font-family:system-ui,-apple-system,Segoe UI,sans-serif;touch-action:none}
+#game{position:fixed;inset:0}canvas{display:block;width:100%;height:100%}
+#loading{position:absolute;inset:0;display:grid;place-items:center;background:linear-gradient(#dff2ff,#fff0f7);color:#62577d;z-index:5;font-weight:700;padding:24px;text-align:center}
+#hud{position:absolute;top:12px;left:50%;transform:translateX(-50%);padding:9px 16px;border:1px solid #ffffffb8;border-radius:20px;background:#ffffffa8;backdrop-filter:blur(10px);color:#655b7b;font-size:13px;white-space:nowrap;box-shadow:0 5px 24px #8e83a522}
+#hint{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);padding:8px 12px;border-radius:14px;background:#ffffffb0;color:#655b7b;font-size:11px;white-space:nowrap}
+#joystick{position:absolute;left:22px;bottom:28px;width:116px;height:116px;border-radius:50%;background:#ffffff55;border:2px solid #ffffffb8;box-shadow:0 4px 20px #62789a22;touch-action:none}
+#stick{position:absolute;left:34px;top:34px;width:44px;height:44px;border-radius:50%;background:linear-gradient(145deg,#fff,#f4d9ed);border:2px solid #fff;box-shadow:0 3px 12px #86759a55}
+#rightControls{position:absolute;right:18px;bottom:30px;display:flex;flex-direction:column;gap:10px}
+.ctrl{width:58px;height:58px;border-radius:50%;border:1px solid #ffffffd9;background:#ffffff9c;color:#6b5c83;font-size:12px;font-weight:700;box-shadow:0 4px 15px #66779922;touch-action:none}
+#run{width:64px;height:64px;background:#f7d9edcc}
+#reset{position:absolute;right:16px;top:14px;border:1px solid #fff;background:#ffffffaa;color:#665b7e;border-radius:18px;padding:8px 12px}
+@media(orientation:portrait){#hint{bottom:160px}#joystick{width:104px;height:104px;bottom:24px}#stick{left:29px;top:29px}#rightControls{bottom:26px}}
 </style>
 </head>
 <body>
 <div id="game"></div>
-<div id="loading"><div class="panel"><div class="mark">♡</div><div class="name">OUR LITTLE WORLD</div><div class="status" id="loadStatus">Preparing your garden…</div><div class="bar"><i></i></div></div></div>
-<div id="top">OUR LITTLE WORLD ♡<small>THE GARDEN</small></div><button id="reset">RESET VIEW</button>
-<div id="joystick"><div id="stick"></div></div><div id="controls"><button class="ctrl" id="run">RUN</button><button class="ctrl" id="view">VIEW</button></div><div id="hint">Joystick: move · Run: faster · Stairs climb automatically · Solid objects block movement</div><div id="notice"></div>
+<div id="loading">Preparing your garden…</div>
+<div id="hud">OUR LITTLE WORLD ♡ &nbsp; Garden Preview</div>
+<button id="reset">Reset view</button>
+<div id="joystick"><div id="stick"></div></div>
+<div id="rightControls"><button class="ctrl" id="run">RUN</button><button class="ctrl" id="view">VIEW</button></div>
+<div id="hint">Drag the joystick to walk · Drag the screen to look around</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
-(function(){
-'use strict';
-const loading=document.getElementById('loading'),status=document.getElementById('loadStatus');
-function fail(msg){loading.style.display='none';const n=document.getElementById('notice');n.innerHTML=msg+'<br><button onclick="location.reload()">Reload</button>';n.style.display='block';}
-function loadThree(urls,index){if(index>=urls.length){fail('The 3D library could not load. Check your internet connection and reload.');return;}const s=document.createElement('script');s.src=urls[index];s.onload=()=>{try{start();}catch(e){console.error(e);fail('The garden could not start: '+(e.message||'unknown error'));}};s.onerror=()=>loadThree(urls,index+1);document.head.appendChild(s);}
-function start(){
-const THREE=window.THREE;if(!THREE)throw Error('Three.js is unavailable');
-status.textContent='Building the garden…';
-const host=document.getElementById('game'),scene=new THREE.Scene();scene.background=new THREE.Color(0xcfe4ef);scene.fog=new THREE.Fog(0xcfe4ef,105,205);
-const camera=new THREE.PerspectiveCamera(56,innerWidth/innerHeight,.1,260);
-const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.35));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=true;renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.02;renderer.physicallyCorrectLights=true;host.appendChild(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0xf2f8ff,0x738b72,1.45));const sun=new THREE.DirectionalLight(0xfff0d9,2.0);sun.position.set(-42,65,30);sun.castShadow=true;sun.shadow.mapSize.set(1536,1536);sun.shadow.camera.left=-78;sun.shadow.camera.right=78;sun.shadow.camera.top=78;sun.shadow.camera.bottom=-78;sun.shadow.bias=-.00025;sun.shadow.radius=3;scene.add(sun);
-const M=(c,r=.82,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
-// Procedural tileable PBR-style surface maps: stone, lawn, wood, foliage and water.
-function surfaceTexture(kind,base,repeatX,repeatY){
- const c=document.createElement('canvas');c.width=c.height=512;const ctx=c.getContext('2d');ctx.fillStyle=base;ctx.fillRect(0,0,512,512);
- if(kind==='stone'){
-  for(let y=0;y<512;y+=64){for(let x=0;x<512;x+=64){const ox=((y/64)%2)*32;ctx.fillStyle='rgba(255,255,255,.11)';ctx.fillRect(x+ox+3,y+3,57,57);ctx.strokeStyle='rgba(105,99,91,.24)';ctx.lineWidth=2;ctx.strokeRect(x+ox+1,y+1,62,62);ctx.strokeStyle='rgba(255,255,255,.35)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x+ox+5,y+7);ctx.lineTo(x+ox+56,y+7);ctx.stroke();}}
-  for(let i=0;i<8200;i++){const v=Math.random();ctx.fillStyle=v>.5?'rgba(255,255,255,.17)':'rgba(74,69,62,.075)';ctx.fillRect(Math.random()*512,Math.random()*512,1+Math.random()*3,1+Math.random()*2);}
-  for(let i=0;i<80;i++){ctx.strokeStyle='rgba(110,105,98,.09)';ctx.lineWidth=.7;ctx.beginPath();let x=Math.random()*512,y=Math.random()*512;ctx.moveTo(x,y);ctx.lineTo(x+5+Math.random()*18,y-2+Math.random()*5);ctx.stroke();}
- }else if(kind==='wood'){
-  for(let x=0;x<512;x+=9+Math.random()*12){ctx.strokeStyle=Math.random()>.5?'rgba(255,231,196,.17)':'rgba(48,28,15,.16)';ctx.lineWidth=1+Math.random()*2;ctx.beginPath();ctx.moveTo(x,0);ctx.bezierCurveTo(x-7,130,x+8,340,x-3,512);ctx.stroke();}
-  for(let i=0;i<35;i++){ctx.strokeStyle='rgba(49,30,18,.12)';ctx.beginPath();ctx.ellipse(Math.random()*512,Math.random()*512,3+Math.random()*12,2+Math.random()*5,0,0,Math.PI*2);ctx.stroke();}
- }else if(kind==='leaf'){
-  for(let i=0;i<2600;i++){ctx.fillStyle=Math.random()>.5?'rgba(220,246,191,.17)':'rgba(15,55,27,.16)';ctx.beginPath();ctx.ellipse(Math.random()*512,Math.random()*512,2+Math.random()*5,4+Math.random()*10,Math.random()*3.14,0,Math.PI*2);ctx.fill();}
- }else if(kind==='water'){
-  for(let i=0;i<1800;i++){ctx.strokeStyle=Math.random()>.5?'rgba(255,255,255,.25)':'rgba(37,135,156,.12)';ctx.lineWidth=.5+Math.random()*1.4;let x=Math.random()*512,y=Math.random()*512;ctx.beginPath();ctx.ellipse(x,y,2+Math.random()*15,.5+Math.random()*2,Math.random()*.4,0,Math.PI*2);ctx.stroke();}
- }else if(kind==='petal'){
-  for(let i=0;i<1800;i++){ctx.fillStyle=Math.random()>.5?'rgba(255,255,255,.18)':'rgba(151,68,105,.08)';ctx.beginPath();ctx.ellipse(Math.random()*512,Math.random()*512,1+Math.random()*3,2+Math.random()*5,Math.random()*3,0,Math.PI*2);ctx.fill();}
- }else{
-  for(let i=0;i<12500;i++){const v=Math.random();ctx.fillStyle=v>.52?'rgba(255,255,255,.085)':'rgba(31,73,35,.085)';ctx.fillRect(Math.random()*512,Math.random()*512,1+Math.random()*2,1+Math.random()*3);}
-  for(let i=0;i<1800;i++){ctx.strokeStyle=Math.random()>.5?'rgba(39,91,48,.25)':'rgba(230,245,204,.28)';ctx.lineWidth=1;const x=Math.random()*512,y=Math.random()*512;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+(Math.random()-.5)*4,y-2-Math.random()*6);ctx.stroke();}
- }
- const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(repeatX,repeatY);t.anisotropy=renderer.capabilities.getMaxAnisotropy();t.encoding=THREE.sRGBEncoding;return t;
-}
-const grass=M(0x9fc68e),lawn=M(0xb2d49c),lawnDark=M(0x79a875),stone=M(0xf1eee7,.88),stoneLight=M(0xfffdf7,.84),stoneShade=M(0xd9dce0,.9),gold=M(0xcbb582,.42,.42),water=M(0x80cddd,.2,.12),water2=M(0xa6e2e8,.22,.08),pink=M(0xeeb5cb),pink2=M(0xf7d9e4),rose=M(0xd98eae),leaf=M(0x4d875d),leaf2=M(0x75a96d),trunk=M(0x80634f),dark=M(0x718c72);
-const grassMap=surfaceTexture('grass','#8fb87d',8,8),lawnMap=surfaceTexture('lawn','#a6c990',7,7),stoneMap=surfaceTexture('stone','#e7e3da',5,5);
-grass.map=grassMap;grass.bumpMap=grassMap;grass.bumpScale=.075;lawn.map=lawnMap;lawn.bumpMap=lawnMap;lawn.bumpScale=.045;lawnDark.map=grassMap;lawnDark.bumpMap=grassMap;lawnDark.bumpScale=.05;
-stone.map=stoneMap;stone.bumpMap=stoneMap;stone.bumpScale=.035;stoneLight.map=stoneMap;stoneLight.bumpMap=stoneMap;stoneLight.bumpScale=.022;stoneShade.map=stoneMap;stoneShade.bumpMap=stoneMap;stoneShade.bumpScale=.03;
-const woodMap=surfaceTexture('wood','#8a684d',2,2),leafMap=surfaceTexture('leaf','#5d9363',2,2),waterMap=surfaceTexture('water','#9bdde5',3,3),petalMap=surfaceTexture('petal','#edb7ce',2,2);
-trunk.map=woodMap;trunk.bumpMap=woodMap;trunk.bumpScale=.075;leaf.map=leafMap;leaf.bumpMap=leafMap;leaf.bumpScale=.055;leaf2.map=leafMap;leaf2.bumpMap=leafMap;leaf2.bumpScale=.045;pink.map=petalMap;pink.bumpMap=petalMap;pink.bumpScale=.025;pink2.map=petalMap;pink2.bumpMap=petalMap;pink2.bumpScale=.02;gold.metalness=.58;gold.roughness=.38;
-// High-detail, self-contained PBR texture sets. All maps are generated locally in
-// the browser (no external image assets), so each surface gets colour, relief,
-// normal and roughness information instead of relying on flat material colours.
-function pbrSet(kind,base,repeat=2){
- const size=512, color=document.createElement('canvas'),height=document.createElement('canvas'),rough=document.createElement('canvas');
- color.width=color.height=height.width=height.height=rough.width=rough.height=size;
- const c=color.getContext('2d'),h=height.getContext('2d'),r=rough.getContext('2d');
- c.fillStyle=base;c.fillRect(0,0,size,size);h.fillStyle='#808080';h.fillRect(0,0,size,size);r.fillStyle='#b8b8b8';r.fillRect(0,0,size,size);
- const rand=(a,b)=>a+Math.random()*(b-a);
- if(kind==='marble'||kind==='limestone'){
-  // Layered mineral clouds, fine veins, pores and subtle weathering.
-  for(let i=0;i<1300;i++){let x=rand(0,size),y=rand(0,size),rr=rand(2,28);c.fillStyle=Math.random()>.5?'rgba(255,255,255,.10)':'rgba(92,86,78,.055)';c.beginPath();c.ellipse(x,y,rr,rr*rand(.25,1.1),rand(0,Math.PI),0,Math.PI*2);c.fill();h.fillStyle=Math.random()>.5?'rgba(255,255,255,.16)':'rgba(25,25,25,.12)';h.beginPath();h.ellipse(x,y,rr,rr*.6,rand(0,Math.PI),0,Math.PI*2);h.fill();}
-  for(let i=0;i<42;i++){let x=rand(-40,520),y=rand(0,512);c.strokeStyle=Math.random()>.5?'rgba(126,116,103,.18)':'rgba(255,255,255,.34)';c.lineWidth=rand(.4,2.2);c.beginPath();c.moveTo(x,y);for(let j=0;j<7;j++){x+=rand(-18,18);y+=rand(-10,10);c.lineTo(x,y);}c.stroke();h.strokeStyle='rgba(25,25,25,.22)';h.lineWidth=c.lineWidth;c.beginPath();c.moveTo(x,y);c.lineTo(x+rand(-20,20),y+rand(-8,8));c.stroke();}
-  for(let i=0;i<6500;i++){let x=rand(0,512),y=rand(0,512),v=Math.random()>.5?'rgba(255,255,255,.22)':'rgba(65,59,52,.09)';c.fillStyle=v;c.fillRect(x,y,rand(.4,1.8),rand(.4,1.8));}
-  for(let y=0;y<512;y+=128){c.strokeStyle='rgba(95,90,82,.16)';c.lineWidth=2;c.beginPath();c.moveTo(0,y);c.lineTo(512,y);c.stroke();}
-  r.fillStyle='#d0d0d0';r.fillRect(0,0,512,512);
- }else if(kind==='wood'){
-  for(let i=0;i<190;i++){let x=rand(0,512),w=rand(.5,5);c.strokeStyle=Math.random()>.5?'rgba(255,221,173,.2)':'rgba(35,19,9,.23)';c.lineWidth=w;c.beginPath();c.moveTo(x,0);c.bezierCurveTo(x+rand(-15,15),170,x+rand(-15,15),340,x+rand(-10,10),512);c.stroke();h.strokeStyle='rgba(15,15,15,.35)';h.lineWidth=w;c.beginPath();c.moveTo(x,0);c.lineTo(x+rand(-8,8),512);c.stroke();}
-  for(let i=0;i<38;i++){let x=rand(0,512),y=rand(0,512);c.strokeStyle='rgba(38,20,9,.25)';c.beginPath();c.ellipse(x,y,rand(3,12),rand(2,6),0,0,Math.PI*2);c.stroke();}
-  r.fillStyle='#c4c4c4';r.fillRect(0,0,512,512);
- }else if(kind==='foliage'){
-  for(let i=0;i<4200;i++){let x=rand(0,512),y=rand(0,512),w=rand(2,7),hh=rand(5,15);c.fillStyle=Math.random()>.5?'rgba(222,245,177,.22)':'rgba(12,48,23,.22)';c.beginPath();c.ellipse(x,y,w,hh,rand(-.7,.7),0,Math.PI*2);c.fill();h.strokeStyle='rgba(20,50,20,.3)';h.lineWidth=.8;h.beginPath();h.moveTo(x,y+hh);h.lineTo(x+rand(-2,2),y-hh);h.stroke();}
-  r.fillStyle='#a0a0a0';r.fillRect(0,0,512,512);
- }else if(kind==='fabric'){
-  for(let i=0;i<512;i+=3){c.strokeStyle=i%6?'rgba(255,255,255,.12)':'rgba(80,60,70,.10)';c.lineWidth=1;c.beginPath();c.moveTo(i,0);c.lineTo(i,512);c.stroke();c.beginPath();c.moveTo(0,i);c.lineTo(512,i);c.stroke();h.strokeStyle='rgba(20,20,20,.18)';h.beginPath();h.moveTo(i,0);h.lineTo(i,512);h.stroke();}
-  r.fillStyle='#d4d4d4';r.fillRect(0,0,512,512);
- }else if(kind==='metal'){
-  for(let i=0;i<1800;i++){let y=rand(0,512);c.strokeStyle=Math.random()>.5?'rgba(255,255,255,.20)':'rgba(45,35,20,.18)';c.lineWidth=rand(.3,1.4);c.beginPath();c.moveTo(0,y);c.lineTo(512,y+rand(-2,2));c.stroke();}
-  r.fillStyle='#888888';r.fillRect(0,0,512,512);
- }else if(kind==='water'){
-  for(let i=0;i<2600;i++){let x=rand(0,512),y=rand(0,512);c.strokeStyle=Math.random()>.5?'rgba(255,255,255,.34)':'rgba(22,106,132,.18)';c.lineWidth=rand(.5,1.8);c.beginPath();c.ellipse(x,y,rand(2,20),rand(.5,2.2),rand(-.2,.2),0,Math.PI*2);c.stroke();h.strokeStyle='rgba(255,255,255,.25)';h.beginPath();h.ellipse(x,y,rand(2,16),1,0,0,Math.PI*2);h.stroke();}
-  r.fillStyle='#777777';r.fillRect(0,0,512,512);
- }else if(kind==='petal'){
-  for(let i=0;i<2600;i++){let x=rand(0,512),y=rand(0,512);c.fillStyle=Math.random()>.5?'rgba(255,255,255,.24)':'rgba(125,52,83,.10)';c.beginPath();c.ellipse(x,y,rand(1,3),rand(2,8),rand(0,Math.PI),0,Math.PI*2);c.fill();}
-  r.fillStyle='#dedede';r.fillRect(0,0,512,512);
- }else if(kind==='skin'){
-  for(let i=0;i<6500;i++){let x=rand(0,512),y=rand(0,512);c.fillStyle=Math.random()>.5?'rgba(255,236,218,.16)':'rgba(117,71,58,.06)';c.fillRect(x,y,rand(.5,1.5),rand(.5,1.5));}
-  r.fillStyle='#dddddd';r.fillRect(0,0,512,512);
- }else{
-  for(let i=0;i<12500;i++){let x=rand(0,512),y=rand(0,512),v=Math.random()>.5?'rgba(255,255,255,.13)':'rgba(20,25,25,.11)';c.fillStyle=v;c.fillRect(x,y,rand(.5,2),rand(.5,2));}
-  r.fillStyle='#bdbdbd';r.fillRect(0,0,512,512);
- }
- // Convert the height canvas into a tangent-space normal map.
- const hd=h.getImageData(0,0,size,size),nd=document.createElement('canvas');nd.width=nd.height=size;const n=nd.getContext('2d'),im=n.createImageData(size,size);
- for(let y=1;y<size-1;y++)for(let x=1;x<size-1;x++){const i=(y*size+x)*4,l=hd.data[i-4],rr=hd.data[i+4],u=hd.data[i-size*4],d=hd.data[i+size*4];let nx=(l-rr)*.7,ny=(u-d)*.7,nz=255;const len=Math.hypot(nx,ny,nz);im.data[i]=128+nx/len*127;im.data[i+1]=128+ny/len*127;im.data[i+2]=128+nz/len*127;im.data[i+3]=255;}
- n.putImageData(im,0,0);
- function tex(canvas){const t=new THREE.CanvasTexture(canvas);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(repeat,repeat);t.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());t.encoding=THREE.sRGBEncoding;return t;}
- const map=tex(color),normalMap=tex(nd),roughnessMap=tex(rough),bumpMap=tex(height);normalMap.encoding=THREE.LinearEncoding;roughnessMap.encoding=THREE.LinearEncoding;bumpMap.encoding=THREE.LinearEncoding;
- return {map,normalMap,roughnessMap,bumpMap};
-}
-function detailMaterial(mat,kind,base,repeat=2,scale=.035){const t=pbrSet(kind,base,repeat);mat.map=t.map;mat.normalMap=t.normalMap;mat.normalScale.set(.65,.65);mat.roughnessMap=t.roughnessMap;mat.bumpMap=t.bumpMap;mat.bumpScale=scale;mat.needsUpdate=true;}
-// Every visible material family receives its own surface treatment.
-detailMaterial(stone,'limestone','#e9e4da',4,.055);detailMaterial(stoneLight,'marble','#f4f1e9',3,.035);detailMaterial(stoneShade,'limestone','#c9cbd0',3,.045);
-detailMaterial(grass,'foliage','#8fb87d',9,.07);detailMaterial(lawn,'foliage','#a6c990',8,.05);detailMaterial(lawnDark,'foliage','#71976d',6,.06);detailMaterial(dark,'foliage','#526f4d',4,.07);
-detailMaterial(trunk,'wood','#806047',3,.09);detailMaterial(leaf,'foliage','#4d875d',3,.065);detailMaterial(leaf2,'foliage','#75a96d',3,.055);
-detailMaterial(pink,'petal','#eeb5cb',3,.025);detailMaterial(pink2,'petal','#f7d9e4',3,.022);detailMaterial(rose,'petal','#d98eae',3,.025);
-detailMaterial(gold,'metal','#cbb582',3,.018);
-detailMaterial(water2,'water','#a6e2e8',4,.025);detailMaterial(matWater,'water','#83d4df',5,.035);
-
-const matWater=new THREE.MeshPhysicalMaterial({color:0x83d4df,map:waterMap,roughness:.2,metalness:.08,transparent:true,opacity:.92,clearcoat:1,clearcoatRoughness:.12});water2.map=waterMap;water2.bumpMap=waterMap;water2.bumpScale=.035;
-function mesh(g,m,x=0,y=0,z=0,parent=scene){const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o;}
-function box(w,h,d,m,x,y,z,parent=scene){return mesh(new THREE.BoxGeometry(w,h,d),m,x,y,z,parent)}
-function cyl(rt,rb,h,m,x,y,z,seg=32,parent=scene){return mesh(new THREE.CylinderGeometry(rt,rb,h,seg),m,x,y,z,parent)}
-function sphere(r,m,x,y,z,sx=1,sy=1,sz=1,parent=scene){const o=mesh(new THREE.SphereGeometry(r,12,10),m,x,y,z,parent);o.scale.set(sx,sy,sz);return o}
-function torus(r,t,m,x,y,z,rot=Math.PI/2,parent=scene){const o=mesh(new THREE.TorusGeometry(r,t,10,100),m,x,y,z,parent);o.rotation.x=rot;return o}
-function group(x=0,y=0,z=0,parent=scene){const g=new THREE.Group();g.position.set(x,y,z);parent.add(g);return g;}
-const solidCircles=[],solidBoxes=[];function solid(x,z,r){solidCircles.push({x,z,r});}function solidBox(x,z,hx,hz){solidBoxes.push({x,z,hx,hz});}
-// Foundation and formal garden grounds
-box(164,.8,164,grass,0,-.65,0);cyl(72,72,.32,lawn,0,-.16,0,128);cyl(68,68,.12,grass,0,.06,0,128);
-// Outer pale-stone promenade and radial garden paths
-const outerWalk=mesh(new THREE.RingGeometry(56,60,128),stone,0,.12,0);outerWalk.rotation.x=-Math.PI/2;
-function path(x,z,w,d,rot=0){const p=box(w,.2,d,stone,x,.18,z);p.rotation.y=rot;return p;}
-path(0,0,7,118);path(0,0,118,7);
-// Four radial formal parterres with low clipped hedges
-function hedgeLine(x,z,len,rot=0){const g=group(x,.15,z);g.rotation.y=rot;for(let i=0;i<Math.floor(len/1.15);i++){const h=box(.95,.85,.72,dark,-len/2+i*1.15,.42,0,g);h.castShadow=false;}return g;}
-for(const s of [-1,1]){hedgeLine(s*36,0,37,Math.PI/2);hedgeLine(0,s*36,37,0);}
-// Canal: a broad circular water ring around the central island
-const canal=mesh(new THREE.RingGeometry(20.2,25.5,160),matWater,0,.38,0);canal.rotation.x=-Math.PI/2;
-torus(25.45,.42,stoneLight,0,.47,0);torus(20.25,.36,stoneLight,0,.46,0);torus(25.0,.08,gold,0,.5,0);torus(20.7,.08,gold,0,.5,0);
-// Soft water highlights and low-profile ripple rings give the canal a moving surface cue.
-const ripples=[],rippleMat=new THREE.MeshStandardMaterial({color:0xd8fbff,roughness:.22,metalness:.05,transparent:true,opacity:.4,depthWrite:false});for(let i=0;i<10;i++){const a=i*Math.PI*2/10,r=22.8;const ring=torus(.45,.025,rippleMat,Math.cos(a)*r,.405,Math.sin(a)*r);ring.userData={phase:i*.63,base:.38};ripples.push(ring); }
-// Canal stone edging and four little arched bridges
-function bridge(angle){const g=group(Math.cos(angle)*22.85,.53,Math.sin(angle)*22.85);g.rotation.y=-angle;box(8,.42,5,stoneLight,0,0,0,g);box(8,.18,5.5,stoneShade,0,-.28,0,g);for(let side of [-1,1]){for(let j=-1;j<=1;j++){cyl(.16,.2,.72,stoneLight,j*2.8,.5,side*2.1,12,g);}box(8,.22,.22,stoneLight,0,1.05,side*2.35,g);solid(Math.cos(angle)*22.85+Math.sin(angle)*side*2.35,Math.sin(angle)*22.85-Math.cos(angle)*side*2.35,0.18);}for(let j=-3;j<=3;j++){box(.8,.06,4.8,stoneShade,j*1.12,.24,0,g);} 
- // Broad shallow stone steps connect each bridge to the garden paths and island.
- for(let end of [-1,1]){for(let k=0;k<3;k++){const localX=end*(4.55+k*.72);const topLocal=end>0?.21-k*.15:.21-k*.06;const bottomLocal=end>0?-.25:.03;const h=Math.max(.08,topLocal-bottomLocal);const stair=box(.76,h,4.55,k%2?stone:stoneLight,localX,(topLocal+bottomLocal)/2,0,g);stair.receiveShadow=true;box(.78,.045,4.58,stoneShade,localX,topLocal-.022,0,g);}}
-}
-[0,Math.PI/2,Math.PI,Math.PI*1.5].forEach(bridge);
-// Central island and spacious circular dance court
-cyl(19.9,19.9,.42,stone,0,.35,0,128);cyl(18.4,18.4,.16,stoneLight,0,.64,0,128);cyl(16.8,16.8,.12,stone,0,.78,0,128);cyl(15.9,15.9,.1,stoneLight,0,.88,0,128);
-// Fine radial paving marks around dance floor
-for(let i=0;i<48;i++){const a=i*Math.PI*2/48;const r=15.2;const p=box(.08,.025,1.1,gold,Math.cos(a)*r,.96,Math.sin(a)*r);p.rotation.y=-a;}
-torus(15.8,.08,gold,0,.98,0);torus(12.4,.055,stoneShade,0,.99,0);
-// Fine inlaid radial joints and small stone studs make the court read as assembled masonry.
-for(let ring=0;ring<3;ring++){const rr=10.8+ring*1.75;for(let i=0;i<64;i++){const a=i*Math.PI*2/64;const bead=sphere(.035,stoneShade,Math.cos(a)*rr,1.01,Math.sin(a)*rr,.9,.45,.9);bead.castShadow=false;}}
-// Four accessible radial staircases climb the pavilion's concentric raised terraces.
-const stairAngles=[0,Math.PI/2,Math.PI,Math.PI*1.5];for(const a of stairAngles){const g=group(0,0,0);g.rotation.y=-Math.PI/2-a;for(let i=0;i<5;i++){const r=11.35-i*.58,h=.16*(i+1);box(3.5,h,.62, i%2?stone:stoneLight,0,.93+h/2,-r,g);box(3.55,.055,.68,stoneShade,0,.93+h,-r,g);}}
-// Central white pavilion / gazebo with eight columns, arches and elegant roof
-const pavilion=group(0,0,0);
-cyl(8.8,9.3,.5,stoneLight,0,1.15,0,12,pavilion);cyl(8.15,8.4,.18,gold,0,1.49,0,12,pavilion);cyl(7.95,7.95,.18,stoneLight,0,1.64,0,12,pavilion);
-for(let i=0;i<8;i++){const a=i*Math.PI/4+Math.PI/8,x=Math.cos(a)*7.35,z=Math.sin(a)*7.35;const base=cyl(.54,.62,.45,stoneShade,x,1.95,z,16,pavilion);cyl(.38,.48,5.75,stoneLight,x,5.05,z,20,pavilion);cyl(.58,.58,.3,gold,x,7.95,z,16,pavilion);cyl(.65,.65,.22,stoneLight,x,8.2,z,16,pavilion);solid(x,z,.72);}
-// Open arch rings around pavilion
-for(let i=0;i<8;i++){const a=i*Math.PI/4;const arch=mesh(new THREE.TorusGeometry(7.35,.22,10,48,Math.PI),stoneLight,0,7.55,0,pavilion);arch.rotation.y=a+Math.PI/2;}
-cyl(9.0,8.3,.45,stoneLight,0,8.45,0,8,pavilion);const roof=mesh(new THREE.ConeGeometry(9.1,3.7,8),stoneLight,0,10.35,0,pavilion);roof.rotation.y=Math.PI/8;const roofTrim=mesh(new THREE.CylinderGeometry(9.15,9.15,.18,8),gold,0,8.7,0,pavilion);roofTrim.rotation.y=Math.PI/8;cyl(.55,.72,1.2,gold,0,12.55,0,16,pavilion);sphere(.48,gold,0,13.35,0,1,1.1,1,pavilion);
-// Decorative finials at roof corners
-for(let i=0;i<8;i++){const a=i*Math.PI/4;const x=Math.cos(a)*8.5,z=Math.sin(a)*8.5;cyl(.12,.18,.7,gold,x,9.0,z,10,pavilion);sphere(.2,stoneLight,x,9.4,z);}
-// Four garden entrances with white gothic-inspired arches
-function entrance(x,z,rot=0){const g=group(x,0,z);g.rotation.y=rot;for(const side of [-1,1]){solid(x+Math.cos(rot)*side*3,z-Math.sin(rot)*side*3,.68);box(.72,7.2,.85,stoneLight,side*3.0,3.6,0,g);cyl(.62,.62,.32,gold,side*3,7.3,0,16,g);box(1.05,.35,1.1,stoneLight,side*3,7.65,0,g);}const curve=mesh(new THREE.TorusGeometry(3,.38,12,64,Math.PI),stoneLight,0,7.05,0,g);curve.rotation.z=Math.PI;box(6.5,.35,.9,stoneLight,0,7.15,0,g);for(let i=-2;i<=2;i++){sphere(.28,pink,i*1.1,7.7,.05,1.2,.8,1,g);} }
-entrance(0,-59,0);entrance(0,59,Math.PI);entrance(-59,0,-Math.PI/2);entrance(59,0,Math.PI/2);
-// Flower-covered pergola walks on the four approach paths
-function pergola(x,z,rot=0){const g=group(x,0,z);g.rotation.y=rot;for(const side of [-1,1])for(let q of [-1,1]){const wx=x+Math.cos(rot)*side*2.3+Math.sin(rot)*q*4.1,wz=z-Math.sin(rot)*side*2.3+Math.cos(rot)*q*4.1;solid(wx,wz,.36);box(.38,4.8,.38,stoneLight,side*2.3,2.4,q*4.1,g);cyl(.29,.29,.22,gold,side*2.3,4.95,q*4.1,12,g);}box(.4,.35,8.8,stoneLight,-2.3,4.9,0,g);box(.4,.35,8.8,stoneLight,2.3,4.9,0,g);box(5,.3,.38,stoneLight,0,5.0,-4.1,g);box(5,.3,.38,stoneLight,0,5.0,4.1,g);for(let i=0;i<22;i++){const xx=-2.3+(i%11)*.46,zz=-4+(Math.floor(i/11))*8;sphere(.38,i%3?pink:pink2,xx,5.15,zz,1.3,.75,1.1,g);}}
-pergola(0,-39,0);pergola(0,39,Math.PI);pergola(-39,0,-Math.PI/2);pergola(39,0,Math.PI/2);
-// Tall slender cypress trees around the outer perimeter
-function cypress(x,z,s=1){const g=group(x,0,z);solid(x,z,.58*s);cyl(.32*s,.48*s,3.8*s,trunk,0,1.9*s,0,10,g);for(let j=0;j<4;j++){const rr=(1.45-j*.23)*s;const c=mesh(new THREE.ConeGeometry(rr,3.3*s,12),j%2?leaf:leaf2,0,(3.2+j*.8)*s,0,g);c.castShadow=true;for(let k=0;k<10;k++){const a=k*Math.PI*2/10+j*.31,yy=(2.7+j*.8)*s;const cl=sphere(.42*s,j%2?leaf2:leaf,Math.cos(a)*rr*.48,yy,Math.sin(a)*rr*.48,1.0,1.65,.9,g);cl.rotation.z=Math.cos(a)*-.22;cl.rotation.x=Math.sin(a)*.22;cl.castShadow=true;}}return g;}
-for(let i=0;i<28;i++){const a=i*Math.PI*2/28;cypress(Math.cos(a)*63,Math.sin(a)*63,.95+(i%3)*.08);}
-// Flower beds and clipped box hedges: instanced flowers for mobile performance
-function flowerBed(cx,cz,rx,rz,count=55){solidBox(cx,cz,rx*.83,rz*.83);const soil=mesh(new THREE.BoxGeometry(rx*2,.12,rz*2),lawnDark,cx,.16,cz);soil.castShadow=false;const geo=new THREE.SphereGeometry(.16,7,6),centerGeo=new THREE.SphereGeometry(.07,6,5),petalGeo=new THREE.SphereGeometry(.105,8,6);const inst=new THREE.InstancedMesh(geo,pink,count);const petals=new THREE.InstancedMesh(petalGeo,pink2,count*5);const centers=new THREE.InstancedMesh(centerGeo,gold,count);const dummy=new THREE.Object3D();for(let i=0;i<count;i++){const x=cx+(Math.random()-.5)*rx*1.8,z=cz+(Math.random()-.5)*rz*1.8;dummy.position.set(x,.42,z);dummy.scale.set(1.1,.75,1.1);dummy.updateMatrix();inst.setMatrixAt(i,dummy.matrix);for(let p=0;p<5;p++){const a=p*Math.PI*2/5;dummy.position.set(x+Math.cos(a)*.13,.45,z+Math.sin(a)*.13);dummy.rotation.set(.15,0,a);dummy.scale.set(.9,.48,1.45);dummy.updateMatrix();petals.setMatrixAt(i*5+p,dummy.matrix);}dummy.position.set(x,.55,z);dummy.rotation.set(0,0,0);dummy.scale.setScalar(1);dummy.updateMatrix();centers.setMatrixAt(i,dummy.matrix);}inst.castShadow=false;petals.castShadow=false;centers.castShadow=false;scene.add(inst,petals,centers);}
-for(const s of [-1,1])for(let q of [-1,1]){flowerBed(s*39,q*39,7,5,48);flowerBed(s*48,q*20,4,8,35);}
-// Geometric low hedges enclosing parterre beds
-function hedgeRect(cx,cz,w,d){solidBox(cx,cz-d/2,w/2+.35,.38);solidBox(cx,cz+d/2,w/2+.35,.38);solidBox(cx-w/2,cz,.38,d/2+.35);solidBox(cx+w/2,cz,.38,d/2+.35);for(let i=0;i<Math.floor(w/1.2);i++){box(1,.78,.62,dark,cx-w/2+i*1.2,.55,cz-d/2);box(1,.78,.62,dark,cx-w/2+i*1.2,.55,cz+d/2);}for(let i=0;i<Math.floor(d/1.2);i++){box(.62,.78,1,dark,cx-w/2,.55,cz-d/2+i*1.2);box(.62,.78,1,dark,cx+w/2,.55,cz-d/2+i*1.2);}}
-hedgeRect(-40,-40,13,10);hedgeRect(40,-40,13,10);hedgeRect(-40,40,13,10);hedgeRect(40,40,13,10);
-// Benches, lamps and small fountains around the gardens
-function bench(x,z,rot=0){const g=group(x,0,z);g.rotation.y=rot;solid(x,z,1.65);box(3.2,.22,.95,stoneLight,0,1.0,0,g);box(3.2,1.15,.2,stoneLight,0,1.65,-.38,g);for(const xx of [-1.25,1.25]){box(.22,1,.22,gold,xx,.5,0,g);box(.26,.18,1.1,gold,xx,.95,0,g);}for(let j=-1;j<=1;j++)box(.12,.75,.12,stoneShade,j*1.05,1.55,-.48,g);}
-for(let i=0;i<12;i++){const a=i*Math.PI/6;bench(Math.cos(a)*43,Math.sin(a)*43,-a+Math.PI/2);}
-function lamp(x,z){solid(x,z,.42);cyl(.12,.18,2.9,gold,x,1.45,z,12);cyl(.5,.38,.22,stoneLight,x,2.9,z,12);sphere(.34,M(0xfff1c9,.25),x,3.25,z,.9,1.15,.9);}
-for(let i=0;i<16;i++){const a=i*Math.PI/8;lamp(Math.cos(a)*51,Math.sin(a)*51);}
-function fountain(x,z){solid(x,z,3.0);cyl(2.8,3.1,.5,stoneLight,x,.42,z,40);cyl(2.45,2.45,.12,water2,x,.74,z,40);cyl(.55,.85,1.45,stoneLight,x,1.45,z,20);cyl(1.0,.65,.22,gold,x,2.3,z,24);sphere(.34,water2,x,2.8,z,.8,1.5,.8);torus(2.35,.07,stoneShade,x,.83,z);}
-fountain(-39,0);fountain(39,0);fountain(0,-48);fountain(0,48);
-// Small stepping-stone details and floral borders around canal
-for(let i=0;i<120;i++){const a=i*Math.PI*2/120;const r=27.2;const x=Math.cos(a)*r,z=Math.sin(a)*r;const f=sphere(.2,i%4===0?rose:pink2,x,.35,z,1.5,.55,1.1);f.castShadow=false;}
-// Player avatar and lightweight third-person character physics.
-const player=group(0,0,31);const outfit=M(0xf4e7ef),skin=M(0xf0c9b9),hair=M(0x302b35),shoe=M(0xe6d9dc);detailMaterial(outfit,'fabric','#f2e8ee',2,.018);detailMaterial(skin,'skin','#f0c9b9',2,.012);detailMaterial(hair,'foliage','#302b35',2,.025);detailMaterial(shoe,'fabric','#e6d9dc',2,.02);const torso=mesh(new THREE.SphereGeometry(.48,20,16),outfit,0,1.15,0,player);torso.scale.set(.78,1.28,.72);const head=mesh(new THREE.SphereGeometry(.34,20,16),skin,0,2.0,0,player);const haircap=mesh(new THREE.SphereGeometry(.355,20,14,0,Math.PI*2,0,Math.PI*.58),hair,0,2.08,0,player);const leg1=box(.2,.65,.23,outfit,-.16,.45,0,player),leg2=box(.2,.65,.23,outfit,.16,.45,0,player);const foot1=box(.23,.15,.38,shoe,-.16,.12,.08,player),foot2=box(.23,.15,.38,shoe,.16,.12,.08,player);
-// Ground height follows real terrace levels, bridge decks and stepped stair treads.
-function angleDiff(a,b){return Math.atan2(Math.sin(a-b),Math.cos(a-b));}
-function onCardinalStair(x,z){const r=Math.hypot(x,z),a=Math.atan2(z,x);for(let i=0;i<4;i++){const q=i*Math.PI/2;if(Math.abs(angleDiff(a,q))<.17&&r>8.15&&r<11.8){const step=Math.max(0,Math.min(4,Math.floor((11.8-r)/.72)));return .93+.16*(step+1);}}return null;}
-function groundAt(x,z){const r=Math.hypot(x,z),a=Math.atan2(z,x);const stair=onCardinalStair(x,z);if(stair!==null)return stair;
- // Outer bridge stair treads descend gradually from the deck to the garden path.
- for(let i=0;i<4;i++){if(Math.abs(angleDiff(a,i*Math.PI/2))<Math.asin(Math.min(.98,2.05/r))&&r>=27.0&&r<29.5){const k=Math.max(0,Math.min(2,Math.floor((r-27.0)/.72)));return .74-k*.15;}}
- // Bridge deck is walkable only inside the four bridge lanes; water outside remains impassable.
- if(r>18.7&&r<27.1){for(let i=0;i<4;i++){if(Math.abs(angleDiff(a,i*Math.PI/2))<Math.asin(Math.min(.98,2.05/r)))return .74;}return 0;}
- // Concentric raised stone terraces, with short risers at each ring edge.
- if(r<7.95)return 1.73;if(r<8.8)return 1.58;if(r<9.35)return 1.40;if(r<15.95)return .93;if(r<16.9)return .84;if(r<18.5)return .72;if(r<20.05)return .56;
- if(Math.abs(x)<3.65||Math.abs(z)<3.65)return .28;if(r>55.8&&r<60.2)return .22;return 0;}
-player.position.y=groundAt(player.position.x,player.position.z);
-let verticalSpeed=0;const velocity=new THREE.Vector3();const gravity=24,acceleration=22,friction=15,bodyHeight=2.45;
-function blocked(x,z){const r=Math.hypot(x,z),a=Math.atan2(z,x);if(r>20.0&&r<25.7){let inBridge=false;for(let i=0;i<4;i++){if(Math.abs(angleDiff(a,i*Math.PI/2))<Math.asin(Math.min(.98,1.95/r)))inBridge=true;}if(!inBridge)return true;}
- for(const c of solidCircles){const dx=x-c.x,dz=z-c.z,min=c.r+.48;if(dx*dx+dz*dz<min*min)return true;}
- for(const b of solidBoxes){if(Math.abs(x-b.x)<b.hx+.42&&Math.abs(z-b.z)<b.hz+.42)return true;}
- return false;}
-
-// Decorative ground medallion at spawn
-const spawnRing=mesh(new THREE.RingGeometry(1.2,1.35,48),gold,0,.08,31);spawnRing.rotation.x=-Math.PI/2;
-let yaw=0,pitch=.22,dist=9,moveX=0,moveY=0,running=false,drag=false,lastX=0,lastY=0;const clock=new THREE.Clock();
-function updateCamera(){camera.position.set(player.position.x+Math.sin(yaw)*dist,player.position.y+3.4+pitch*5,player.position.z+Math.cos(yaw)*dist);camera.lookAt(player.position.x,player.position.y+1.25,player.position.z);}
+(()=> {
+const loading=document.getElementById('loading');
+try {
+const host=document.getElementById('game');
+if(!window.THREE){loading.textContent='3D library could not load. Please check your internet and reload.';return;}
+const scene=new THREE.Scene(); scene.background=new THREE.Color(0xc9e7ff); scene.fog=new THREE.Fog(0xc9e7ff,75,175);
+const camera=new THREE.PerspectiveCamera(58,innerWidth/innerHeight,.1,300);
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;host.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xeaf7ff,0x78936d,1.45));
+const sun=new THREE.DirectionalLight(0xfff1d9,2.1);sun.position.set(-35,55,28);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-70;sun.shadow.camera.right=70;sun.shadow.camera.top=70;sun.shadow.camera.bottom=-70;scene.add(sun);
+const mat=(c,r=.8,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
+const grass=mat(0x9fcf91),grass2=mat(0xb4dba0),stone=mat(0xf4f0e7),stone2=mat(0xe3e5e7),gold=mat(0xd9c28c,.4,.55),matWater=mat(0x8bd9ee,.18,.15),water=matWater,pink=mat(0xf3b9d0),rose=mat(0xe995b8),leaf=mat(0x559b68),leaf2=mat(0x82b978),dark=mat(0x547b61);
+function box(w,h,d,material,x,y,z,cast=true){let o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);o.position.set(x,y,z);o.castShadow=cast;o.receiveShadow=true;scene.add(o);return o}
+function cyl(rt,rb,h,material,x,y,z,seg=24){let o=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,seg),material);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;scene.add(o);return o}
+function torus(r,t,material,x,y,z,rot=0){let o=new THREE.Mesh(new THREE.TorusGeometry(r,t,10,72),material);o.position.set(x,y,z);o.rotation.x=rot;scene.add(o);return o}
+function sphere(r,material,x,y,z,sx=1,sy=1,sz=1){let o=new THREE.Mesh(new THREE.SphereGeometry(r,12,10),material);o.position.set(x,y,z);o.scale.set(sx,sy,sz);o.castShadow=true;scene.add(o);return o}
+// broad garden island and layered paths
+box(150,.7,150,grass,0,-.55,0,false);
+const plaza=cyl(47,.0,.35,grass2,0,-.15,0,96);plaza.scale.z=1;
+cyl(34,34,.25,stone,0,.02,0,96);
+cyl(32.5,32.5,.16,grass2,0,.19,0,96);
+cyl(25.8,25.8,.28,stone,0,.27,0,96);
+cyl(24.8,24.8,.12,grass,0,.46,0,96);
+// radial flower garden beds
+for(let i=0;i<48;i++){let a=i*Math.PI*2/48;let x=Math.cos(a)*29.3,z=Math.sin(a)*29.3;sphere(.38,i%3?pink:rose,x,.58,z,1,.45,1);sphere(.19,mat(0xfff4e5),x+.2,.67,z+.12,1,.5,1)}
+// water ring and edging
+const ring=new THREE.Mesh(new THREE.RingGeometry(16.4,21.5,128),matWater);ring.rotation.x=-Math.PI/2;ring.position.y=.5;scene.add(ring);
+torus(21.45,.42,stone2,0,.52,0);torus(16.45,.35,stone,0,.52,0);
+for(let i=0;i<8;i++){let a=i*Math.PI/4;let x=Math.cos(a)*19,z=Math.sin(a)*19;box(6,.25,3,stone,x,.68,z).rotation.y=-a}
+// central gazebo island
+cyl(14,14,.55,stone,0,.62,0,64);cyl(12.7,12.7,.18,grass2,0,1,0,64);torus(12.8,.28,gold,0,1.1,0);
+const colPositions=[];for(let i=0;i<8;i++){let a=i*Math.PI/4;let x=Math.cos(a)*8.5,z=Math.sin(a)*8.5;colPositions.push([x,z]);cyl(.42,.55,7,stone,x,4.5,z,16);cyl(.62,.62,.28,gold,x,7.95,z,16);cyl(.65,.65,.28,gold,x,1.15,z,16)}
+// gazebo roof tiers, open pavilion
+cyl(10.2,8.7,.45,stone,0,8.15,0,8);let roof=new THREE.Mesh(new THREE.ConeGeometry(10.2,3.4,8),stone);roof.position.y=10;roof.rotation.y=Math.PI/8;roof.castShadow=true;scene.add(roof);
+cyl(.65,.85,1.1,gold,0,11.9,0,16);sphere(.5,gold,0,12.65,0);
+// arches between columns with curved ring segments
+for(let i=0;i<8;i++){let a=i*Math.PI/4+Math.PI/8;let arc=new THREE.Mesh(new THREE.TorusGeometry(8.5,.22,8,32,Math.PI/4),stone);arc.position.set(0,6.2,0);arc.rotation.y=a;scene.add(arc)}
+// small decorative balustrade
+for(let i=0;i<64;i++){let a=i*Math.PI*2/64;let x=Math.cos(a)*11.7,z=Math.sin(a)*11.7;cyl(.12,.16,.85,stone,x,1.55,z,8)}
+torus(11.7,.18,stone,0,2,0);
+// garden paths
+function path(x,z,w,d){box(w,.18,d,stone,x,.18,z,false)}
+path(0,35,7,24);path(0,-35,7,24);path(35,0,24,7);path(-35,0,24,7);
+for(let side of [-1,1])for(let i=0;i<7;i++){let z=side*(28+i*2.8);box(5,.13,2.15,stone,0,.34,z,false)}
+// archway entrances
+function arch(x,z,rot=0){let g=new THREE.Group();let p1=new THREE.Mesh(new THREE.BoxGeometry(.8,7,.9),stone);p1.position.set(-3.3,3.5,0);let p2=p1.clone();p2.position.x=3.3;g.add(p1,p2);let curve=new THREE.Mesh(new THREE.TorusGeometry(3.3,.38,12,48,Math.PI),stone);curve.position.y=7;g.add(curve);g.position.set(x,0,z);g.rotation.y=rot;scene.add(g);for(let j=-1;j<=1;j++){let v=sphere(.42,pink,j*2.2,7.2,.1,1.5,.7,1);g.add(v)}}
+arch(0,47,0);arch(0,-47,Math.PI);arch(47,0,Math.PI/2);arch(-47,0,-Math.PI/2);
+// trees with topiary / flowering trees
+function tree(x,z,s=1,flower=false){cyl(.42*s,.65*s,4.5*s,mat(0x98745d),x,2.25*s,z,10);for(let j=0;j<4;j++){let r=(2.4-j*.35)*s,y=(4.2+j*.75)*s;let m=new THREE.Mesh(new THREE.ConeGeometry(r,3.1*s,9),j%2?leaf:leaf2);m.position.set(x,y,z);m.castShadow=true;scene.add(m);if(flower&&j===3)for(let k=0;k<7;k++){let a=k*Math.PI*2/7;sphere(.35*s,pink,x+Math.cos(a)*.9*s,y+.25*s,z+Math.sin(a)*.9*s)}}}
+for(let i=0;i<18;i++){let a=i*Math.PI*2/18;let r=42;tree(Math.cos(a)*r,Math.sin(a)*r,1.05,i%3===0)}
+for(let i=0;i<14;i++){let a=i*Math.PI*2/14;let r=34;tree(Math.cos(a)*r,Math.sin(a)*r,.72,true)}
+// flower hedges in curved segmented borders
+for(let ringR of [27.8,36.8,44.8])for(let i=0;i<100;i++){let a=i*Math.PI*2/100;let x=Math.cos(a)*ringR,z=Math.sin(a)*ringR;sphere(.32,i%4===0?rose:leaf,x,.75,z,1.5,.8,1.5)}
+// benches
+function bench(x,z,rot){let g=new THREE.Group();let seat=new THREE.Mesh(new THREE.BoxGeometry(3,.25,1),stone);seat.position.y=1;g.add(seat);let back=new THREE.Mesh(new THREE.BoxGeometry(3,1.3,.22),stone);back.position.set(0,1.65,-.4);g.add(back);for(let xx of [-1.15,1.15]){let leg=new THREE.Mesh(new THREE.BoxGeometry(.22,1,.22),gold);leg.position.set(xx,.5,0);g.add(leg)}g.position.set(x,0,z);g.rotation.y=rot;scene.add(g)}
+for(let i=0;i<8;i++){let a=i*Math.PI/4;bench(Math.cos(a)*38,Math.sin(a)*38,-a+Math.PI/2)}
+// lamps
+for(let i=0;i<16;i++){let a=i*Math.PI/8;let x=Math.cos(a)*31,z=Math.sin(a)*31;cyl(.12,.18,3,gold,x,1.5,z,10);sphere(.48,mat(0xfff4d1,.2),x,3.2,z,.8,1.2,.8)}
+// fountains around perimeter
+function fountain(x,z){cyl(3.3,3.5,.65,stone,x,.5,z,40);cyl(2.8,2.8,.15,matWater,x,.9,z,40);cyl(.65,.9,1.6,stone,x,1.65,z,20);cyl(1.1,.7,.25,gold,x,2.5,z,24);sphere(.5,matWater,x,3.1,z,.7,1.5,.7)}
+fountain(0,23);fountain(0,-23);
+// clouds
+for(let i=0;i<8;i++){let x=(i-4)*22;let y=34+(i%3)*5;let z=-70;sphere(7,mat(0xffffff),x,y,z,1.6,.5,.8)}
+// distant palace facade on north edge
+box(42,14,5,stone,0,7,-62);for(let i=-4;i<=4;i++){let x=i*4.4;box(2.1,7,.4,mat(0xb8d8ee),x,7.2,-59.35);box(2.7,.4,.6,gold,x,11,-59.1)}
+// CapsuleGeometry is not available in Three.js r128: build the body from a cylinder and two spheres.
+const player=new THREE.Group();
+const bodyMaterial=mat(0xffffff);
+const bodyCylinder=new THREE.Mesh(new THREE.CylinderGeometry(.48,.48,1.05,16),bodyMaterial);bodyCylinder.position.y=1.15;bodyCylinder.castShadow=true;player.add(bodyCylinder);
+const bodyTop=new THREE.Mesh(new THREE.SphereGeometry(.48,16,12),bodyMaterial);bodyTop.position.y=1.675;bodyTop.castShadow=true;player.add(bodyTop);
+const bodyBottom=new THREE.Mesh(new THREE.SphereGeometry(.48,16,12),bodyMaterial);bodyBottom.position.y=.625;bodyBottom.castShadow=true;player.add(bodyBottom);
+const head=new THREE.Mesh(new THREE.SphereGeometry(.43,16,12),mat(0xffd9cf));head.position.y=2.1;head.castShadow=true;player.add(head);
+const halo=new THREE.Mesh(new THREE.TorusGeometry(.65,.06,8,24),mat(0xd9c28c,.4,.55));halo.rotation.x=Math.PI/2;halo.position.y=2.75;player.add(halo);player.position.set(0,0,38);scene.add(player);
+let yaw=0,pitch=.28,dist=10,moveX=0,moveY=0,running=false,drag=false,lastX=0,lastY=0;
+function updateCamera(){camera.position.set(player.position.x+Math.sin(yaw)*dist,player.position.y+4.2+pitch*5,player.position.z+Math.cos(yaw)*dist);camera.lookAt(player.position.x,player.position.y+1.2,player.position.z)}
 updateCamera();
-// Touch joystick
-const joy=document.getElementById('joystick'),stick=document.getElementById('stick');let joyActive=false;function joyMove(e){const r=joy.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=e.clientX-cx,dy=e.clientY-cy;const max=34,l=Math.hypot(dx,dy);if(l>max){dx=dx/l*max;dy=dy/l*max;}moveX=dx/max;moveY=dy/max;stick.style.transform='translate('+dx+'px,'+dy+'px)';}joy.addEventListener('pointerdown',e=>{joyActive=true;joy.setPointerCapture(e.pointerId);joyMove(e);});joy.addEventListener('pointermove',e=>{if(joyActive)joyMove(e);});function joyEnd(){joyActive=false;moveX=moveY=0;stick.style.transform='translate(0,0)';}joy.addEventListener('pointerup',joyEnd);joy.addEventListener('pointercancel',joyEnd);
-const runBtn=document.getElementById('run');runBtn.addEventListener('pointerdown',e=>{e.preventDefault();running=true;runBtn.classList.add('active');});['pointerup','pointercancel','pointerleave'].forEach(ev=>runBtn.addEventListener(ev,()=>{running=false;runBtn.classList.remove('active');}));
-renderer.domElement.addEventListener('pointerdown',e=>{if(e.clientX<145&&e.clientY>innerHeight-150)return;drag=true;lastX=e.clientX;lastY=e.clientY;renderer.domElement.setPointerCapture(e.pointerId);});renderer.domElement.addEventListener('pointermove',e=>{if(!drag)return;yaw-=(e.clientX-lastX)*.0055;pitch=Math.max(-.18,Math.min(.62,pitch+(e.clientY-lastY)*.0028));lastX=e.clientX;lastY=e.clientY;});renderer.domElement.addEventListener('pointerup',()=>drag=false);renderer.domElement.addEventListener('pointercancel',()=>drag=false);
-document.getElementById('reset').onclick=()=>{yaw=0;pitch=.22;dist=9;updateCamera();};document.getElementById('view').onclick=()=>{dist=dist===9?15:9;updateCamera();};
-addEventListener('keydown',e=>{if(['w','ArrowUp'].includes(e.key))moveY=-1;if(['s','ArrowDown'].includes(e.key))moveY=1;if(['a','ArrowLeft'].includes(e.key))moveX=-1;if(['d','ArrowRight'].includes(e.key))moveX=1;if(e.shiftKey)running=true;});addEventListener('keyup',e=>{if(['w','s','ArrowUp','ArrowDown'].includes(e.key))moveY=0;if(['a','d','ArrowLeft','ArrowRight'].includes(e.key))moveX=0;if(e.key==='Shift')running=false;});
-let elapsed=0;function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);elapsed+=dt;
- const forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw)),right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));const input=forward.multiplyScalar(-moveY).add(right.multiplyScalar(moveX));if(input.lengthSq()>1)input.normalize();const speed=running?8.2:3.9;const target=input.multiplyScalar(speed);const blend=1-Math.exp(-(target.lengthSq()>.001?acceleration:friction)*dt);velocity.x=THREE.MathUtils.lerp(velocity.x,target.x,blend);velocity.z=THREE.MathUtils.lerp(velocity.z,target.z,blend);
- // Resolve movement per axis so walls, tree trunks, benches and the canal edge stop the player smoothly.
- const nx=THREE.MathUtils.clamp(player.position.x+velocity.x*dt,-69,69);if(!blocked(nx,player.position.z))player.position.x=nx;else velocity.x=0;const nz=THREE.MathUtils.clamp(player.position.z+velocity.z*dt,-69,69);if(!blocked(player.position.x,nz))player.position.z=nz;else velocity.z=0;
- const floor=groundAt(player.position.x,player.position.z);const rise=floor-player.position.y;if(rise>0&&rise<=.23){player.position.y=floor;verticalSpeed=0;}else{verticalSpeed-=gravity*dt;player.position.y+=verticalSpeed*dt;if(player.position.y<=floor){player.position.y=floor;verticalSpeed=0;}}
- const moving=Math.hypot(velocity.x,velocity.z)>.35;if(moving){player.rotation.y=Math.atan2(velocity.x,velocity.z);const stride=Math.sin(elapsed*(running?12:8))*Math.min(1,Math.hypot(velocity.x,velocity.z)/speed);leg1.rotation.x=stride*.55;leg2.rotation.x=-stride*.55;foot1.rotation.x=-stride*.22;foot2.rotation.x=stride*.22;torso.position.y=1.15+Math.abs(stride)*.045;}else{leg1.rotation.x*=.78;leg2.rotation.x*=.78;foot1.rotation.x*=.78;foot2.rotation.x*=.78;torso.position.y=1.15;}
- // Gentle canal ripples: only decorative water motion, not a physics simulation.
- for(const ring of ripples){const phase=elapsed*.65+ring.userData.phase;const scale=1+Math.sin(phase)*.16;ring.scale.set(scale,scale,scale);rippleMat.opacity=.25+(.5+.5*Math.sin(phase))*.28;}
- updateCamera();renderer.render(scene,camera);}
+const joy=document.getElementById('joystick'),stick=document.getElementById('stick');let joyActive=false;
+function joyMove(e){let r=joy.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,dx=e.clientX-cx,dy=e.clientY-cy,max=34,l=Math.hypot(dx,dy);if(l>max){dx=dx/l*max;dy=dy/l*max}moveX=dx/max;moveY=dy/max;stick.style.transform=`translate(${dx}px,${dy}px)`}
+joy.addEventListener('pointerdown',e=>{joyActive=true;joy.setPointerCapture(e.pointerId);joyMove(e)});
+joy.addEventListener('pointermove',e=>{if(joyActive)joyMove(e)});
+function joyEnd(){joyActive=false;moveX=moveY=0;stick.style.transform='translate(0,0)'}
+joy.addEventListener('pointerup',joyEnd);joy.addEventListener('pointercancel',joyEnd);
+document.getElementById('run').addEventListener('pointerdown',()=>running=true);['pointerup','pointercancel','pointerleave'].forEach(ev=>document.getElementById('run').addEventListener(ev,()=>running=false));
+renderer.domElement.addEventListener('pointerdown',e=>{if(e.clientX<150&&e.clientY>innerHeight-160)return;drag=true;lastX=e.clientX;lastY=e.clientY;renderer.domElement.setPointerCapture(e.pointerId)});
+renderer.domElement.addEventListener('pointermove',e=>{if(!drag)return;yaw-=(e.clientX-lastX)*.006;pitch=Math.max(-.12,Math.min(.65,pitch+(e.clientY-lastY)*.003));lastX=e.clientX;lastY=e.clientY});
+renderer.domElement.addEventListener('pointerup',()=>drag=false);renderer.domElement.addEventListener('pointercancel',()=>drag=false);
+document.getElementById('reset').onclick=()=>{yaw=0;pitch=.28;dist=10;updateCamera()};
+document.getElementById('view').onclick=()=>{dist=dist===10?15:10;updateCamera()};
+addEventListener('keydown',e=>{if(e.key==='w'||e.key==='ArrowUp')moveY=-1;if(e.key==='s'||e.key==='ArrowDown')moveY=1;if(e.key==='a'||e.key==='ArrowLeft')moveX=-1;if(e.key==='d'||e.key==='ArrowRight')moveX=1;if(e.shiftKey)running=true});
+addEventListener('keyup',e=>{if(['w','ArrowUp','s','ArrowDown'].includes(e.key))moveY=0;if(['a','ArrowLeft','d','ArrowRight'].includes(e.key))moveX=0;if(e.key==='Shift')running=false});
+const clock=new THREE.Clock();
+function animate(){requestAnimationFrame(animate);let dt=Math.min(clock.getDelta(),.04);let speed=running?11:5.2;let forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw));let right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));let v=forward.multiplyScalar(-moveY).add(right.multiplyScalar(moveX));if(v.lengthSq()>0){v.normalize();player.position.addScaledVector(v,speed*dt);player.rotation.y=Math.atan2(v.x,v.z)}player.position.x=Math.max(-67,Math.min(67,player.position.x));player.position.z=Math.max(-67,Math.min(67,player.position.z));updateCamera();renderer.render(scene,camera)}
 animate();loading.style.display='none';
-addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.35));renderer.setSize(innerWidth,innerHeight);});
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight)});
+} catch(error) {
+console.error('Garden startup error:',error);
+loading.textContent='Garden could not start: '+(error&&error.message?error.message:'Unknown error')+'. Please reload the page.';
 }
-loadThree(['https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js','https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js'],0);
 })();
 </script>
-</body>
-</html>
+</body></html>
